@@ -2570,13 +2570,8 @@
     const exportScale = Number(els.cardExportScale.value || 1);
     const dataUrl = await captureCard(activeCard().id, side, true, exportScale);
     const filename = `rpg-forge-${slug(activeCard().name)}-${side}.png`;
-    if (exportScale > 1) {
-      downloadDataUrl(dataUrl, filename.replace(".png", `-${exportScale}x.png`));
-      setStatus(`PNG ${exportScale}x exportado`);
-      return;
-    }
-    const route = side === "front" ? "/card/export-front" : "/card/export-back";
-    await postImage(route, dataUrl, filename, dataUrl);
+    const outputName = exportScale > 1 ? filename.replace(".png", `-${exportScale}x.png`) : filename;
+    downloadDataUrl(dataUrl, outputName);
     setStatus("PNG exportado");
   }
 
@@ -2588,7 +2583,7 @@
   }
 
   async function exportPrint() {
-    setStatus("Preparando PDF...");
+    setStatus("Preparando folha para impressao...");
     const previousId = state.activeId;
     const previousSide = state.side;
     const previousSelected = state.selected;
@@ -2596,19 +2591,11 @@
       await preloadAllImages();
       const cards = [];
       for (const card of state.cards) cards.push(await captureCard(card.id, "front", false));
-
-      const response = await fetch("/card/export-print", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ cards, perPage: Number(els.cardPrintPerPage.value) }),
-      });
-      if (!response.ok) throw new Error(await response.text());
-      const blob = await response.blob();
-      downloadBlob(blob, "rpg-forge-impressao.pdf");
-      setStatus("PDF pronto");
+      openPrintSheet(cards, Number(els.cardPrintPerPage.value));
+      setStatus("Folha de impressao pronta");
     } catch (error) {
       console.error(error);
-      setStatus("Nao foi possivel gerar o PDF");
+      setStatus("Nao foi possivel preparar a impressao");
     } finally {
       state.activeId = previousId;
       state.side = previousSide;
@@ -2618,6 +2605,48 @@
       renderLayers();
       renderCard();
     }
+  }
+
+  function openPrintSheet(cards, perPage) {
+    const layout = {
+      2: { cols: 1, rows: 2 },
+      4: { cols: 2, rows: 2 },
+      6: { cols: 2, rows: 3 },
+      9: { cols: 3, rows: 3 },
+    }[perPage] || { cols: 2, rows: 2 };
+    const printWindow = window.open("", "_blank", "noopener,noreferrer");
+    if (!printWindow) {
+      setStatus("Permita pop-ups para abrir a folha de impressao");
+      return;
+    }
+    printWindow.document.open();
+    printWindow.document.write(`<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>ArcadiaForge - Folha de impressao</title>
+  <style>
+    @page { size: A4; margin: 12mm; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #fff; color: #111; font-family: Arial, sans-serif; }
+    .sheet { display: grid; grid-template-columns: repeat(${layout.cols}, 1fr); grid-auto-rows: calc((297mm - 24mm) / ${layout.rows}); gap: 6mm; break-after: page; page-break-after: always; }
+    figure { display: grid; place-items: center; margin: 0; padding: 0; overflow: hidden; }
+    img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 4mm; }
+    @media screen { body { padding: 18px; background: #ece8df; } .sheet { width: 210mm; min-height: 297mm; margin: 0 auto 18px; padding: 12mm; background: #fff; box-shadow: 0 18px 60px rgba(0,0,0,.18); } }
+  </style>
+</head>
+<body>
+  ${chunk(cards, perPage).map((group) => `<main class="sheet">${group.map((src) => `<figure><img src="${src}" alt="Card para impressao"></figure>`).join("")}</main>`).join("")}
+  <script>window.addEventListener("load", () => setTimeout(() => window.print(), 250));<\/script>
+</body>
+</html>`);
+    printWindow.document.close();
+  }
+
+  function chunk(items, size) {
+    const groups = [];
+    for (let index = 0; index < items.length; index += size) groups.push(items.slice(index, index + size));
+    return groups;
   }
 
   async function captureCard(cardId, side, restore = true, scale = 1) {
@@ -2675,23 +2704,6 @@
     canvas = previewCanvas;
     ctx = previewContext;
     return dataUrl;
-  }
-
-  async function postImage(route, dataUrl, filename, fallbackDataUrl) {
-    try {
-      const response = await fetch(route, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ image: dataUrl }),
-      });
-      if (!response.ok) throw new Error(await response.text());
-      const blob = await response.blob();
-      downloadBlob(blob, filename);
-    } catch (error) {
-      console.error(error);
-      downloadDataUrl(fallbackDataUrl || dataUrl, filename);
-      setStatus("Export PNG local pronto");
-    }
   }
 
   function parseAbilityBlocks(text) {

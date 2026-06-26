@@ -22,6 +22,8 @@ A essência do RPG é deixar sua marca em histórias, personagens e NPCs inesque
 
 ## Como rodar
 
+### Desenvolvimento local com Flask
+
 ```bash
 python -m venv venv
 venv\Scripts\activate
@@ -41,6 +43,50 @@ Para ativar o modo de depuracao durante o desenvolvimento:
 $env:FLASK_DEBUG="1"
 python app.py
 ```
+
+### Build estático para Cloudflare Pages
+
+Cloudflare Pages não executa Flask tradicional. Para produção gratuita, gere a versão estática:
+
+```bash
+python scripts/build_static.py
+```
+
+O build cria a pasta `dist/` com:
+
+- `index.html`
+- `static/`
+- `robots.txt`
+- `sitemap.xml`
+- `favicon.svg`
+- `arcadiaforge-social-preview.svg`
+- `_headers`
+- `_redirects`
+
+Variável recomendada:
+
+```env
+SITE_URL=https://arcadiaforge.pages.dev
+```
+
+No Cloudflare Pages:
+
+1. Suba o projeto no GitHub.
+2. Entre no Cloudflare Dashboard.
+3. Acesse Workers & Pages.
+4. Clique em Create application.
+5. Escolha Pages.
+6. Conecte ao Git.
+7. Selecione o repositório.
+8. Use Build command: `python scripts/build_static.py`
+9. Use Build output directory: `dist`
+10. Configure `SITE_URL=https://arcadiaforge.pages.dev` ou seu domínio real.
+11. Faça o deploy.
+12. Teste a URL publicada, `/robots.txt` e `/sitemap.xml`.
+
+Se o ambiente de build do Cloudflare não tiver Python disponível, gere `dist/` localmente e publique essa pasta, ou converta o script de build para Node mantendo a mesma saída.
+
+Na versão estática, exportações PNG e import/export JSON rodam no navegador. A folha de impressão abre uma página A4 client-side com `window.print()`, permitindo salvar como PDF pelo diálogo do navegador. O botão GIF exporta o token atual como PNG estático na versão sem backend; GIF real continua dependendo de backend/local Flask ou de um encoder client-side futuro.
 
 Para produção, mantenha debug desligado e configure variáveis de ambiente:
 

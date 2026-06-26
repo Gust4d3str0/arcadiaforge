@@ -3,6 +3,8 @@ from __future__ import annotations
 import base64
 import io
 import json
+import os
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -301,14 +303,48 @@ class RPGForgeRoutesTest(unittest.TestCase):
     def test_frontend_keeps_temporary_session_and_json_guards(self) -> None:
         root = Path(__file__).resolve().parents[1]
         card_js = (root / "static" / "js" / "card_editor.js").read_text(encoding="utf-8")
+        token_js = (root / "static" / "js" / "token_editor.js").read_text(encoding="utf-8")
         index_html = (root / "templates" / "index.html").read_text(encoding="utf-8")
 
         self.assertNotIn("localStorage.setItem", card_js)
         self.assertNotIn("localStorage.getItem", card_js)
+        self.assertNotIn("fetch(", card_js)
+        self.assertNotIn("fetch(", token_js)
+        self.assertNotIn("/token/export", token_js)
+        self.assertNotIn("/card/export", card_js)
         self.assertIn('"__proto__"', index_html)
         self.assertIn('"constructor"', index_html)
         self.assertIn('"prototype"', index_html)
         self.assertIn("PROJECT_JSON_MAX_BYTES", index_html)
+
+    def test_static_build_outputs_cloudflare_pages_files(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        env = {**os.environ, "SITE_URL": "https://arcadiaforge.pages.dev"}
+        result = subprocess.run(
+            [str(root / ".venv" / "Scripts" / "python.exe"), str(root / "scripts" / "build_static.py")],
+            cwd=root,
+            env=env,
+            text=True,
+            capture_output=True,
+            check=True,
+        )
+
+        self.assertIn("Static build ready", result.stdout)
+        dist = root / "dist"
+        index = (dist / "index.html").read_text(encoding="utf-8")
+        self.assertTrue((dist / "static").is_dir())
+        self.assertTrue((dist / "robots.txt").is_file())
+        self.assertTrue((dist / "sitemap.xml").is_file())
+        self.assertTrue((dist / "_headers").is_file())
+        self.assertTrue((dist / "_redirects").is_file())
+        self.assertTrue((dist / "favicon.svg").is_file())
+        self.assertTrue((dist / "arcadiaforge-social-preview.svg").is_file())
+        self.assertNotIn("url_for(", index)
+        self.assertNotIn("{{", index)
+        self.assertIn('href="static/css/style.css"', index)
+        self.assertIn("https://arcadiaforge.pages.dev/sitemap.xml", (dist / "robots.txt").read_text(encoding="utf-8"))
+        self.assertIn("<loc>https://arcadiaforge.pages.dev/</loc>", (dist / "sitemap.xml").read_text(encoding="utf-8"))
+        self.assertIn("Content-Security-Policy", (dist / "_headers").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

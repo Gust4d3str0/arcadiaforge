@@ -375,8 +375,8 @@
     els.tokenDeleteLayer.addEventListener("click", deleteSelected);
     els.tokenLayerForward.addEventListener("click", () => moveSelectedLayer(1));
     els.tokenLayerBackward.addEventListener("click", () => moveSelectedLayer(-1));
-    els.tokenExportPng.addEventListener("click", () => exportToken("/token/export", "rpg-forge-token.png"));
-    els.tokenExportGif.addEventListener("click", () => exportToken("/token/export-gif", "rpg-forge-token.gif"));
+    els.tokenExportPng.addEventListener("click", () => exportToken("png", "rpg-forge-token.png"));
+    els.tokenExportGif.addEventListener("click", () => exportToken("gif", "rpg-forge-token.gif"));
 
     document.querySelectorAll("[data-token-border-preset]").forEach((button) => {
       button.addEventListener("click", () => applyBorderPreset(button.dataset.tokenBorderPreset));
@@ -2245,34 +2245,18 @@
     return gradient;
   }
 
-  async function exportToken(route, filename) {
+  async function exportToken(format, filename) {
     setStatus("Gerando exportacao...");
-    const exportScale = route === "/token/export" ? Number(els.tokenExportScale.value || 1) : 1;
+    const exportScale = format === "png" ? Number(els.tokenExportScale.value || 1) : 1;
     const dataUrl = renderTokenDataUrl(exportScale);
-    if (route === "/token/export" && exportScale > 1) {
-      downloadDataUrl(dataUrl, filename.replace(".png", `-${exportScale}x.png`));
-      setStatus(`Export PNG ${exportScale}x pronto`);
+    if (format === "gif") {
+      downloadDataUrl(dataUrl, filename.replace(".gif", ".png"));
+      setStatus("Export estatico pronto em PNG");
       return;
     }
-    try {
-      const response = await fetch(route, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ image: dataUrl }),
-      });
-      if (!response.ok) throw new Error(await response.text());
-      const blob = await response.blob();
-      downloadBlob(blob, filename);
-      setStatus("Exportacao pronta");
-    } catch (error) {
-      console.error(error);
-      if (route === "/token/export") {
-        downloadDataUrl(dataUrl, filename);
-        setStatus("Export PNG local pronto");
-      } else {
-        setStatus("GIF precisa do Flask ativo");
-      }
-    }
+    const outputName = exportScale > 1 ? filename.replace(".png", `-${exportScale}x.png`) : filename;
+    downloadDataUrl(dataUrl, outputName);
+    setStatus(`Export PNG ${exportScale}x pronto`);
   }
 
   function renderTokenDataUrl(scale = 1) {
