@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#101622"/>
+      <stop offset=".55" stop-color="#080a10"/>
+      <stop offset="1" stop-color="#18101f"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff2b3"/>
+      <stop offset=".5" stop-color="#d7b45b"/>
+      <stop offset="1" stop-color="#7b5020"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="196" cy="315" r="116" fill="#121924" stroke="url(#gold)" stroke-width="10"/>
+  <path d="M150 262l42-34 28 32-46 38-24-36Z" fill="#1a202b" stroke="#f1cf7a" stroke-width="8"/>
+  <path d="M214 272l72 72" stroke="#d7b45b" stroke-width="18" stroke-linecap="round"/>
+  <path d="M128 378h160l-30 50H158l-30-50Z" fill="#151922" stroke="#d7b45b" stroke-width="8"/>
+  <path d="M158 338h94l28 40H130l28-40Z" fill="#2b313d" stroke="#f8e7a4" stroke-width="6"/>
+  <text x="360" y="290" fill="#f3d77a" font-family="Georgia, 'Times New Roman', serif" font-size="82" font-weight="700">ArcadiaForge</text>
+  <text x="364" y="362" fill="#f6efe0" font-family="Arial, sans-serif" font-size="38">Token Maker e Card Maker para RPG</text>
+  <text x="364" y="420" fill="#b9c2d0" font-family="Arial, sans-serif" font-size="28">Crie tokens, cards, NPCs, criaturas e habilidades para VTT.</text>
+</svg>

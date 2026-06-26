@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Crie tokens e cards personalizados para RPG de mesa, VTT, NPCs, personagens, criaturas e habilidades. Um editor online para deixar suas aventuras mais bonitas." />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:title" content="ArcadiaForge — Token Maker e Card Maker para RPG" />
+    <meta property="og:description" content="Crie tokens e cards personalizados para RPG de mesa, VTT, NPCs, personagens, criaturas e habilidades." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="{{ canonical_url }}" />
+    <meta property="og:site_name" content="ArcadiaForge" />
+    <meta property="og:image" content="{{ social_image_url }}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ArcadiaForge — Token Maker e Card Maker para RPG" />
+    <meta name="twitter:description" content="Editor online para criar tokens e cards personalizados para RPG de mesa e VTT." />
+    <meta name="twitter:image" content="{{ social_image_url }}" />
+    <title>ArcadiaForge — Token Maker e Card Maker para RPG</title>
+    <link rel="canonical" href="{{ canonical_url }}" />
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='assets/favicon.svg') }}" />
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='assets/favicon.svg') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "ArcadiaForge",
+        "applicationCategory": "DesignApplication",
+        "operatingSystem": "Web",
+        "description": "Editor online para criar tokens e cards personalizados para RPG de mesa, VTT, NPCs, personagens, criaturas e habilidades.",
+        "creator": {
+          "@type": "Person",
+          "name": "Gustavo Femiano"
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "BRL"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 64 64" role="img" focusable="false">
+              <defs>
+                <linearGradient id="arcadiaGold" x1="14" y1="8" x2="50" y2="56" gradientUnits="userSpaceOnUse">
+                  <stop offset="0" stop-color="#fff2b3" />
+                  <stop offset="0.5" stop-color="#c9973d" />
+                  <stop offset="1" stop-color="#6d471b" />
+                </linearGradient>
+                <linearGradient id="arcadiaSteel" x1="12" y1="12" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+                  <stop offset="0" stop-color="#374050" />
+                  <stop offset="1" stop-color="#080a10" />
+                </linearGradient>
+              </defs>
+              <circle cx="32" cy="32" r="29" fill="url(#arcadiaSteel)" stroke="url(#arcadiaGold)" stroke-width="2.4" />
+              <path d="M18 45.5c9.3-2 18.7-2 28 0" fill="none" stroke="#8b5fbf" stroke-width="1.55" stroke-linecap="round" opacity=".72" />
+              <g>
+                <path d="M20.8 21.6l8.8-6.8 5 5.8-8.9 7.1-4.9-6.1Z" fill="#1b202a" stroke="#f1cf7a" stroke-width="1.85" />
+                <path d="M30.4 22.8l13.2 13.2" stroke="#d7b45b" stroke-width="3.9" stroke-linecap="round" />
+                <path d="M18.5 38.5h27l-4.8 7.7H23.3l-4.8-7.7Z" fill="#151922" stroke="#d7b45b" stroke-width="1.9" />
+                <path d="M24 33.1h15.8l4 5.4H20l4-5.4Z" fill="#2b313d" stroke="#f8e7a4" stroke-width="1.65" />
+              </g>
+              <path d="M14 32a18 18 0 0 1 36 0" fill="none" stroke="#f3d77a" stroke-width="1.3" stroke-dasharray="2 5" opacity=".52" />
+              <circle cx="47.2" cy="18.6" r="1.75" fill="#8b5fbf" opacity=".86" />
+            </svg>
+          </span>
+          <div>
+            <strong>ArcadiaForge</strong>
+            <span>Crie tokens épicos e cards personalizados para suas aventuras.</span>
+          </div>
+        </div>
+        <nav class="tabs" aria-label="Editor">
+          <button class="tab-button active" data-tab="token">TOKEN MAKER</button>
+          <button class="tab-button" data-tab="card">CARD MAKER</button>
+        </nav>
+      </header>
+
+      <main>
+        <div class="ad-slot ad-slot-top" aria-label="Espaço para anúncio">
+          <span>Espaço para anúncio</span>
+        </div>
+
+        <section class="project-session" aria-label="Sessão do projeto">
+          <div>
+            <h2>Sessão temporária</h2>
+            <p>Seu trabalho fica apenas nesta sessão. Para guardar, use Exportar projeto JSON, PNG ou PDF antes de atualizar a página.</p>
+          </div>
+          <div class="project-actions">
+            <button id="projectExportJson" type="button">Exportar projeto JSON</button>
+            <label class="project-import-button" for="projectImportInput">
+              <input id="projectImportInput" type="file" accept="application/json,.json" />
+              <span>Importar projeto JSON</span>
+            </label>
+            <button id="projectClearSession" type="button">Limpar sessão</button>
+          </div>
+        </section>
+
+        <section id="tokenTab" class="workspace active" aria-label="Token Maker">
+          <aside class="tool-panel">
+            <div class="panel-section quick-help">
+              <h2>Dicas rápidas</h2>
+              <ul>
+                <li>Use presets para acelerar.</li>
+                <li>Use imagem como borda para tokens personalizados.</li>
+                <li>Clique no centro para mover o personagem.</li>
+              </ul>
+            </div>
+
+            <div class="panel-section">
+              <h2>Imagem</h2>
+              <label class="file-drop">
+                <input id="tokenImageInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
+                <span>Enviar imagem</span>
+              </label>
+              <div class="control-row">
+                <button id="tokenFlipH" type="button">Flip H</button>
+                <button id="tokenFlipV" type="button">Flip V</button>
+                <button id="tokenReset" type="button">Reset seleção</button>
+              </div>
+              <div class="control-row utility-row">
+                <button id="tokenCenterImage" type="button">Centralizar personagem</button>
+                <button id="tokenFillImage" type="button">Preencher token</button>
+                <button id="tokenFitImage" type="button">Ajustar ao círculo</button>
+                <button id="tokenResetImage" type="button">Resetar imagem</button>
+              </div>
+              <label>Zoom <input id="tokenZoom" type="range" min="0.08" max="3" value="1" step="0.01" /></label>
+              <label>Rotação <input id="tokenRotation" type="range" min="-180" max="180" value="0" step="1" /></label>
+            </div>
+
+            <div class="panel-section">
+              <h2>Texto</h2>
+              <input id="tokenTextValue" type="text" placeholder="Nome, titulo, dano..." />
+              <div class="two-cols">
+                <label>Fonte
+                  <select id="tokenTextFont">
+                    <option value="Cinzel, Georgia, serif">Cinzel</option>
+                    <option value="Georgia, serif">Georgia</option>
+                    <option value="Arial, sans-serif">Arial</option>
+                    <option value="Impact, fantasy">Impact</option>
+                  </select>
+                </label>
+                <label>Tamanho <input id="tokenTextSize" type="number" min="20" max="180" value="58" /></label>
+              </div>
+              <div class="two-cols">
+                <label>Cor <input id="tokenTextColor" type="color" value="#f7e7b3" /></label>
+                <label>Contorno <input id="tokenTextOutline" type="color" value="#111111" /></label>
+              </div>
+              <div class="control-row">
+                <button id="tokenTextSmaller" type="button">A-</button>
+                <button id="tokenTextBigger" type="button">A+</button>
+                <button id="tokenTextAlign" type="button">Centro</button>
+              </div>
+              <button id="tokenAddText" type="button">Adicionar texto</button>
+            </div>
+
+            <div class="panel-section">
+              <h2>Stickers</h2>
+              <label class="file-drop small">
+                <input id="tokenStickerInput" type="file" accept="image/png,image/webp,image/gif" />
+                <span>Enviar sticker personalizado</span>
+              </label>
+              <div id="tokenStickerGallery" class="sticker-grid"></div>
+            </div>
+          </aside>
+
+          <section class="canvas-stage token-stage">
+            <div class="canvas-toolbar">
+              <span id="tokenStatus">Pronto</span>
+              <div class="control-row compact">
+                <button id="tokenDuplicateLayer" type="button">Duplicar</button>
+                <button id="tokenDeleteLayer" type="button">Excluir</button>
+                <button id="tokenExportGif" type="button">Export GIF</button>
+                <select id="tokenExportScale" aria-label="Escala de exportação do token">
+                  <option value="1">1x</option>
+                  <option value="2">2x</option>
+                  <option value="4">4x</option>
+                </select>
+                <button id="tokenExportPng" class="primary" type="button">Export PNG</button>
+              </div>
+            </div>
+            <div id="tokenDropZone" class="canvas-wrap square">
+              <canvas id="tokenCanvas" width="1024" height="1024"></canvas>
+            </div>
+          </section>
+
+          <aside class="tool-panel">
+            <div class="panel-section">
+              <h2>Presets de token</h2>
+              <div id="tokenPresetGallery" class="preset-gallery token-presets"></div>
+            </div>
+
+            <div class="panel-section">
+              <h2>Bordas</h2>
+              <div id="tokenBorderPalette" class="border-palette"></div>
+              <div class="control-row preset-row">
+                <button type="button" data-token-border-preset="none">Sem borda</button>
+                <button type="button" data-token-border-preset="thin">Fina</button>
+                <button type="button" data-token-border-preset="normal">Normal</button>
+                <button type="button" data-token-border-preset="large">Grande</button>
+                <button id="tokenBorderReset" type="button">Restaurar padrão</button>
+              </div>
+              <label>Espessura <span id="tokenBorderThicknessValue">36 px</span><input id="tokenBorderThickness" type="range" min="0" max="150" value="36" step="1" /></label>
+              <label>Intensidade <input id="tokenBorderIntensity" type="range" min="0" max="2" value="1" step="0.01" /></label>
+              <label>Cor custom <input id="tokenBorderColor" type="color" value="#f2c35b" /></label>
+            </div>
+
+            <div class="panel-section">
+              <h2>Camadas</h2>
+              <div id="tokenLayers" class="layers-list rich-layers"></div>
+              <div class="control-row">
+                <button id="tokenLayerForward" type="button">Frente</button>
+                <button id="tokenLayerBackward" type="button">Trás</button>
+              </div>
+            </div>
+
+            <div class="panel-section">
+              <h2>Imagem como borda</h2>
+              <label class="file-drop small">
+                <input id="tokenCustomBorderInput" type="file" accept="image/png,image/jpeg,image/webp" />
+                <span>Criar borda com imagem</span>
+              </label>
+              <label>Modo de encaixe
+                <select id="tokenCustomBorderFit">
+                  <option value="cover">Cover</option>
+                  <option value="contain">Contain</option>
+                  <option value="stretch">Stretch</option>
+                  <option value="tile">Tile / repetir</option>
+                </select>
+              </label>
+              <label>Espessura do anel <span id="tokenCustomBorderThicknessValue">54 px</span><input id="tokenCustomBorderThickness" type="range" min="8" max="240" value="54" step="1" /></label>
+              <div class="control-row preset-row">
+                <button type="button" data-token-custom-thickness="28">Fina</button>
+                <button type="button" data-token-custom-thickness="54">Média</button>
+                <button type="button" data-token-custom-thickness="72">Grossa</button>
+                <button type="button" data-token-custom-thickness="84">Moldura épica</button>
+              </div>
+              <label>Escala da textura <input id="tokenCustomBorderScale" type="range" min="0.25" max="3" value="1" step="0.01" /></label>
+              <div class="two-cols">
+                <label>Posição X <input id="tokenCustomBorderX" type="range" min="-512" max="512" value="0" step="1" /></label>
+                <label>Posição Y <input id="tokenCustomBorderY" type="range" min="-512" max="512" value="0" step="1" /></label>
+              </div>
+              <label>Rotação da textura <input id="tokenCustomBorderRotation" type="range" min="-180" max="180" value="0" step="1" /></label>
+              <label>Opacidade <input id="tokenCustomBorderOpacity" type="range" min="0" max="1" value="1" step="0.01" /></label>
+              <div class="two-cols">
+                <label>Brilho <input id="tokenCustomBorderBrightness" type="range" min="20" max="180" value="100" step="1" /></label>
+                <label>Contraste <input id="tokenCustomBorderContrast" type="range" min="20" max="180" value="108" step="1" /></label>
+              </div>
+              <div class="two-cols">
+                <label>Saturação <input id="tokenCustomBorderSaturation" type="range" min="0" max="240" value="115" step="1" /></label>
+                <label>Desfoque <input id="tokenCustomBorderBlur" type="range" min="0" max="8" value="0" step="0.1" /></label>
+              </div>
+              <div class="two-cols">
+                <label>Brilho externo <input id="tokenCustomBorderOuterGlow" type="range" min="0" max="80" value="18" step="1" /></label>
+                <label>Bisel <input id="tokenCustomBorderBevel" type="range" min="0" max="1" value="0.55" step="0.01" /></label>
+              </div>
+              <div class="two-cols">
+                <label>Sombra interna <input id="tokenCustomBorderInnerShadow" type="range" min="0" max="1" value="0.38" step="0.01" /></label>
+                <label>Brilho interno <input id="tokenCustomBorderInnerGlow" type="range" min="0" max="1" value="0.22" step="0.01" /></label>
+              </div>
+              <div class="two-cols">
+                <label>Linha externa <input id="tokenCustomBorderOuterLine" type="range" min="0" max="1" value="0.85" step="0.01" /></label>
+                <label>Linha interna <input id="tokenCustomBorderInnerLine" type="range" min="0" max="1" value="0.9" step="0.01" /></label>
+              </div>
+              <div class="two-cols">
+                <label>Cor de mistura <input id="tokenCustomBorderTint" type="color" value="#f2c35b" /></label>
+                <label>Mistura <input id="tokenCustomBorderTintStrength" type="range" min="0" max="1" value="0" step="0.01" /></label>
+              </div>
+              <label>Base sutil para transparência <input id="tokenCustomBorderBaseStrength" type="range" min="0" max="0.55" value="0.16" step="0.01" /></label>
+              <div class="control-row">
+                <button id="tokenCustomBorderFlipH" type="button">Flip H</button>
+                <button id="tokenCustomBorderFlipV" type="button">Flip V</button>
+                <button id="tokenCustomBorderReset" type="button">Resetar ajustes</button>
+                <button id="tokenCustomBorderRemove" type="button">Remover imagem</button>
+              </div>
+            </div>
+
+            <div class="panel-section">
+              <h2>Filtros</h2>
+              <label>Brilho <input id="tokenBrightness" type="range" min="20" max="180" value="100" /></label>
+              <label>Contraste <input id="tokenContrast" type="range" min="20" max="180" value="100" /></label>
+              <label>Saturação <input id="tokenSaturation" type="range" min="0" max="220" value="100" /></label>
+              <label>Preto e branco <input id="tokenGrayscale" type="range" min="0" max="100" value="0" /></label>
+              <label>Sépia <input id="tokenSepia" type="range" min="0" max="100" value="0" /></label>
+              <label>Blur <input id="tokenBlur" type="range" min="0" max="12" value="0" step="0.1" /></label>
+              <label>Vinheta <input id="tokenVignette" type="range" min="0" max="1" value="0.25" step="0.01" /></label>
+              <label>Glow <input id="tokenGlow" type="range" min="0" max="60" value="12" /></label>
+              <label>Sombra <input id="tokenShadow" type="range" min="0" max="60" value="18" /></label>
+            </div>
+          </aside>
+        </section>
+
+        <section id="cardTab" class="workspace" aria-label="Card Maker">
+          <aside class="tool-panel">
+            <div class="panel-section">
+              <h2>Lado</h2>
+              <div class="segmented">
+                <button id="cardSideFront" class="active" type="button">Frente</button>
+                <button id="cardSideBack" type="button">Verso</button>
+              </div>
+            </div>
+
+            <div class="panel-section">
+              <h2>Campos</h2>
+              <label>Tipo de card
+                <select id="cardKind">
+                  <option value="npc">NPC / Criatura</option>
+                  <option value="ability">Habilidade</option>
+                </select>
+              </label>
+              <div class="two-cols">
+                <label>Número <input id="cardHp" type="text" placeholder="Livre" /></label>
+                <label data-card-field="shield">Escudo / CA <input id="cardShield" type="text" placeholder="CA" /></label>
+              </div>
+              <label>Nome <input id="cardName" type="text" placeholder="Nome da carta" /></label>
+              <label>Tipo ou subtítulo <input id="cardType" type="text" placeholder="Criatura, NPC, Escola..." /></label>
+              <label data-card-field="action">Ação ou condição <input id="cardAction" type="text" placeholder="Ação, reação, passiva..." /></label>
+              <label>Descrição / efeito <textarea id="cardDescription" rows="8" placeholder="Texto livre do card"></textarea></label>
+              <label data-card-field="upgrades">Aprimoramentos <textarea id="cardUpgrades" rows="4" placeholder="Opcional"></textarea></label>
+              <label data-card-field="tags">Tags <input id="cardTags" type="text" placeholder="Opcional" /></label>
+              <div class="two-cols">
+                <label>Cor do texto
+                  <input id="cardTextColor" type="color" value="#f2ead8" />
+                </label>
+                <label>Cor das caixas
+                  <input id="cardPanelColor" type="color" value="#2a1815" />
+                </label>
+              </div>
+              <label class="file-drop small">
+                <input id="cardImageInput" type="file" accept="image/png,image/jpeg,image/webp" />
+                <span>Imagem principal</span>
+              </label>
+            </div>
+
+            <div class="panel-section">
+              <h2>Fundo</h2>
+              <div class="two-cols">
+                <label>Cor <input id="cardBgColor" type="color" value="#1d1414" /></label>
+                <label>Gradiente <input id="cardBgAccent" type="color" value="#5a2321" /></label>
+              </div>
+              <label class="file-drop small">
+                <input id="cardBgImageInput" type="file" accept="image/png,image/jpeg,image/webp" />
+                <span>Imagem de fundo</span>
+              </label>
+            </div>
+          </aside>
+
+          <section class="canvas-stage card-stage">
+            <div class="card-manager">
+              <label>Card atual
+                <select id="cardGallery" aria-label="Card atual"></select>
+              </label>
+              <label>Exemplo
+                <select id="cardExamplePreset">
+                  <option value="npc_common">NPC comum</option>
+                  <option value="ally_important">Aliado importante</option>
+                  <option value="boss">Boss</option>
+                  <option value="dark_creature">Criatura sombria</option>
+                  <option value="elemental_monster">Monstro elemental</option>
+                  <option value="legendary_character">Personagem lendário</option>
+                  <option value="ability_offense">Habilidade ofensiva</option>
+                  <option value="ability_defense">Habilidade defensiva</option>
+                  <option value="ability_utility">Habilidade utilitária</option>
+                  <option value="ability_passive">Habilidade passiva</option>
+                  <option value="ability_legendary">Habilidade lendária</option>
+                  <option value="ability_arcane_spell">Magia arcana</option>
+                </select>
+              </label>
+              <div class="control-row compact card-manager-actions">
+                <button id="cardNew" type="button">Novo</button>
+                <button id="cardExample" type="button">Criar exemplo</button>
+                <button id="cardDuplicate" type="button">Duplicar</button>
+                <button id="cardDelete" type="button">Excluir</button>
+              </div>
+            </div>
+            <div class="canvas-toolbar">
+              <span id="cardStatus">Cards salvos no navegador</span>
+              <div class="control-row compact">
+                <button id="cardDuplicateLayer" type="button">Duplicar camada</button>
+                <button id="cardExportBack" type="button">Exportar Verso PNG</button>
+                <button id="cardExportFront" type="button">Exportar Frente PNG</button>
+                <select id="cardExportScale" aria-label="Escala de exportação do card">
+                  <option value="1">1x</option>
+                  <option value="2">2x</option>
+                  <option value="4">4x</option>
+                </select>
+                <button id="cardExportAll" class="primary" type="button">Exportar Tudo</button>
+              </div>
+            </div>
+            <div id="cardDropZone" class="canvas-wrap card-ratio">
+              <canvas id="cardCanvas" width="744" height="1039"></canvas>
+            </div>
+          </section>
+
+          <aside class="tool-panel">
+            <div class="panel-section">
+              <h2>Presets prontos</h2>
+              <div id="cardPresetGallery" class="preset-gallery card-presets"></div>
+            </div>
+
+            <div class="panel-section">
+              <h2>Templates</h2>
+              <div id="cardTemplates" class="template-grid"></div>
+            </div>
+
+            <div class="panel-section">
+              <h2>Estilo RPG</h2>
+              <div id="cardThemePacks" class="template-grid compact-grid"></div>
+            </div>
+
+            <div class="panel-section">
+              <h2>Número, Escudo e Moldura</h2>
+              <label>Estilo da bolinha
+                <select id="cardHpStyle">
+                  <option value="blue">Cristal azul</option>
+                  <option value="red">Cristal vermelho</option>
+                  <option value="gold">Moeda dourada</option>
+                  <option value="skull">Caveira</option>
+                  <option value="purple">Magia roxa</option>
+                  <option value="metal">Metal</option>
+                  <option value="scroll">Pergaminho antigo</option>
+                </select>
+              </label>
+              <label>Moldura
+                <select id="cardFrameStyle">
+                  <option value="fantasy">Fantasia</option>
+                  <option value="medieval">Medieval</option>
+                  <option value="dark">Sombria</option>
+                  <option value="magic">Mágica</option>
+                  <option value="scifi">Sci-fi</option>
+                </select>
+              </label>
+              <div class="two-cols">
+                <label>Cor do número
+                  <input id="cardHpColor" type="color" value="#d85b3e" />
+                </label>
+                <label>Cor da moldura
+                  <input id="cardFrameColor" type="color" value="#b65b42" />
+                </label>
+              </div>
+              <label class="file-drop small">
+                <input id="cardFrameInput" type="file" accept="image/png" />
+                <span>Moldura PNG própria</span>
+              </label>
+            </div>
+
+            <div class="panel-section">
+              <h2>Verso</h2>
+              <div class="segmented">
+                <button id="cardBackModeDefault" class="active" type="button">Padrão</button>
+                <button id="cardBackModeFree" type="button">Livre</button>
+              </div>
+              <label>Layout do verso
+                <select id="cardBackLayout">
+                  <option value="free_text">Texto livre</option>
+                  <option value="abilities">Lista de habilidades</option>
+                  <option value="detailed">Habilidade detalhada</option>
+                  <option value="columns">Duas colunas</option>
+                  <option value="scroll">Pergaminho</option>
+                </select>
+              </label>
+              <input id="cardBackTitle" type="text" placeholder="Título do verso" />
+              <input id="cardBackSubtitle" type="text" placeholder="Subtítulo, tipo ou ação" />
+              <textarea id="cardBackText" rows="7" placeholder="Texto principal, lore, efeito ou observações"></textarea>
+              <textarea id="cardBackAbilities" rows="6" placeholder="Habilidades. Separe por linhas em branco. Ex: Ataque feroz: descrição"></textarea>
+              <textarea id="cardBackNotes" rows="4" placeholder="Aprimoramentos, notas ou reações"></textarea>
+              <div class="two-cols">
+                <label>Fonte <input id="cardBackFontSize" type="range" min="15" max="30" value="21" step="1" /></label>
+                <label>Entrelinhas <input id="cardBackLineHeight" type="range" min="1" max="1.7" value="1.28" step="0.01" /></label>
+              </div>
+              <label>Alinhamento
+                <select id="cardBackAlign">
+                  <option value="left">Esquerda</option>
+                  <option value="center">Centro</option>
+                  <option value="justify">Justificado</option>
+                </select>
+              </label>
+              <div class="control-row">
+                <button id="cardBackAddAbility" type="button">Adicionar habilidade</button>
+                <button id="cardBackAddBlock" type="button">Adicionar bloco</button>
+                <button id="cardBackAddSeparator" type="button">Separador</button>
+              </div>
+              <div class="control-row">
+                <button id="cardBackContinue" type="button">Continuar no verso</button>
+                <button id="cardBackClear" type="button">Limpar verso</button>
+              </div>
+            </div>
+
+            <div class="panel-section">
+              <h2>Camadas</h2>
+              <div id="cardLayers" class="layers-list rich-layers"></div>
+              <div class="control-row">
+                <button id="cardAddText" type="button">Texto</button>
+                <button id="cardAddShape" type="button">Forma</button>
+                <label class="mini-upload">
+                  <input id="cardExtraImageInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
+                  Imagem
+                </label>
+              </div>
+              <input id="cardLayerText" type="text" placeholder="Texto da camada" />
+              <div id="cardStickerGallery" class="sticker-grid"></div>
+              <label>Tamanho <input id="cardObjectSize" type="range" min="0.2" max="3" value="1" step="0.01" /></label>
+              <label>Rotação <input id="cardObjectRotation" type="range" min="-180" max="180" value="0" step="1" /></label>
+              <label>Cor <input id="cardObjectColor" type="color" value="#f1d47a" /></label>
+              <div class="control-row">
+                <button id="cardTextSmaller" type="button">A-</button>
+                <button id="cardTextBigger" type="button">A+</button>
+                <button id="cardLayerForward" type="button">Frente</button>
+                <button id="cardLayerBackward" type="button">Trás</button>
+              </div>
+              <button id="cardDeleteLayer" type="button">Excluir camada</button>
+            </div>
+
+            <div class="panel-section">
+              <h2>Impressão</h2>
+              <label>Cards por página
+                <select id="cardPrintPerPage">
+                  <option value="2">2</option>
+                  <option value="4" selected>4</option>
+                  <option value="6">6</option>
+                  <option value="9">9</option>
+                </select>
+              </label>
+              <button id="cardPrint" type="button">Preparar Impressão</button>
+            </div>
+          </aside>
+        </section>
+
+        <div class="ad-slot ad-slot-bottom" aria-label="Espaço para anúncio">
+          <span>Espaço para anúncio</span>
+        </div>
+
+        <section class="seo-section about-arcadia" aria-labelledby="aboutArcadiaTitle">
+          <div class="seo-section-copy">
+            <h2 id="aboutArcadiaTitle">Sobre o ArcadiaForge</h2>
+            <p>
+              O ArcadiaForge é um editor online para criar tokens e cards personalizados para RPG de mesa e aventuras em VTT. Com ele, você pode montar token de RPG para personagens, NPCs, criaturas e monstros, além de criar card de RPG para habilidades, efeitos, descrições e recursos da sua campanha.
+            </p>
+            <p>
+              A ferramenta foi pensada para mestres e jogadores que querem deixar suas histórias mais marcantes, seja em mesas presenciais, impressões ou plataformas de mesa virtual como Foundry VTT, Roll20 e Owlbear Rodeo. Crie tokens para RPG, cards personalizados e materiais para Tormenta 20, D&amp;D e outras campanhas do seu jeito.
+            </p>
+          </div>
+        </section>
+
+        <section class="seo-section how-to-use" aria-labelledby="howToUseTitle">
+          <h2 id="howToUseTitle">Como usar</h2>
+          <ol>
+            <li>Escolha entre Token Maker ou Card Maker.</li>
+            <li>Envie sua imagem, personalize bordas, textos e templates.</li>
+            <li>Use o verso dos cards para habilidades, descrições ou detalhes extras.</li>
+            <li>Exporte em PNG, PDF ou projeto JSON para guardar seu trabalho.</li>
+          </ol>
+        </section>
+
+        <section class="seo-section faq-section" aria-labelledby="faqTitle">
+          <h2 id="faqTitle">FAQ</h2>
+          <div class="faq-grid">
+            <details open>
+              <summary>O que é o ArcadiaForge?</summary>
+              <p>É uma ferramenta online para criar tokens e cards personalizados para RPG de mesa, VTT, NPCs, criaturas, personagens e habilidades.</p>
+            </details>
+            <details>
+              <summary>Posso usar os tokens em VTT?</summary>
+              <p>Sim. Você pode exportar seus tokens em PNG e usar em plataformas de mesa virtual como Foundry VTT, Roll20, Owlbear Rodeo e outras ferramentas compatíveis com imagem.</p>
+            </details>
+            <details>
+              <summary>O site salva meus projetos automaticamente?</summary>
+              <p>Não. Por segurança e simplicidade, os projetos ficam apenas na sessão atual. Para guardar seu trabalho, exporte PNG, PDF ou um arquivo JSON do projeto.</p>
+            </details>
+            <details>
+              <summary>Preciso criar conta?</summary>
+              <p>Não. O ArcadiaForge funciona sem login e sem banco de dados.</p>
+            </details>
+            <details>
+              <summary>Posso criar cards de NPC e habilidades?</summary>
+              <p>Sim. O Card Maker permite criar cards de personagens, NPCs, criaturas e habilidades, com frente e verso para textos maiores.</p>
+            </details>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <div class="footer-brand">
+          <strong>ArcadiaForge</strong>
+          <span>A essência do RPG é deixar sua marca em histórias, personagens e NPCs inesquecíveis. No ArcadiaForge, você cria tokens e cards do seu jeito.</span>
+          <span>Criado por Gustavo Femiano.</span>
+          <span>Editor gratuito de tokens e cards para RPG de mesa e VTT.</span>
+        </div>
+        <nav class="footer-links" aria-label="Links do site">
+          <a href="https://github.com/Gust4d3str0" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://www.instagram.com/gustavohf11" target="_blank" rel="noopener noreferrer">Instagram</a>
+        </nav>
+        <span class="footer-year">2026</span>
+      </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/token_editor.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/card_editor.js') }}"></script>
+      <script>
+      window.addEventListener("DOMContentLoaded", () => {
+        window.RPGForgeToken.init();
+        window.RPGForgeCard.init();
+        setupProjectSessionControls();
+
+        document.querySelectorAll(".tab-button").forEach((button) => {
+          button.addEventListener("click", () => {
+            document.querySelectorAll(".tab-button").forEach((item) => item.classList.remove("active"));
+            document.querySelectorAll(".workspace").forEach((item) => item.classList.remove("active"));
+            button.classList.add("active");
+            document.getElementById(`${button.dataset.tab}Tab`).classList.add("active");
+          });
+        });
+      });
+
+      function setupProjectSessionControls() {
+        const PROJECT_JSON_MAX_BYTES = 10 * 1024 * 1024;
+        const MAX_IMPORTED_ARRAY_ITEMS = 100;
+        const MAX_IMPORTED_STRING_CHARS = 10000;
+        const MAX_IMPORTED_DATA_URL_CHARS = 12 * 1024 * 1024;
+        const BLOCKED_JSON_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+        const exportButton = document.getElementById("projectExportJson");
+        const importInput = document.getElementById("projectImportInput");
+        const clearButton = document.getElementById("projectClearSession");
+
+        exportButton?.addEventListener("click", () => {
+          const date = new Date().toISOString().slice(0, 10);
+          const payload = {
+            app: "ArcadiaForge",
+            version: 1,
+            exportedAt: new Date().toISOString(),
+            token: window.RPGForgeToken.exportProject(),
+            card: window.RPGForgeCard.exportProject(),
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(blob);
+          link.download = `arcadiaforge-projeto-${date}.json`;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          URL.revokeObjectURL(link.href);
+        });
+
+        importInput?.addEventListener("change", () => {
+          const file = importInput.files?.[0];
+          if (!file) return;
+          if (!file.name.toLowerCase().endsWith(".json") || file.size > PROJECT_JSON_MAX_BYTES) {
+            alert("Arquivo de projeto inválido ou muito grande.");
+            importInput.value = "";
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const payload = sanitizeImportedProject(JSON.parse(String(reader.result || "{}"), jsonReviver));
+              if (!payload || payload.app !== "ArcadiaForge") throw new Error("invalid project");
+              if (payload.token) window.RPGForgeToken.importProject(payload.token);
+              if (payload.card) window.RPGForgeCard.importProject(payload.card);
+            } catch {
+              alert("Arquivo de projeto inválido ou muito grande.");
+            } finally {
+              importInput.value = "";
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        clearButton?.addEventListener("click", () => {
+          if (!confirm("Limpar a sessão atual? Exporte um JSON antes se quiser guardar este projeto.")) return;
+          window.RPGForgeToken.clearSession();
+          window.RPGForgeCard.clearSession();
+        });
+
+        function jsonReviver(key, value) {
+          if (BLOCKED_JSON_KEYS.has(key)) return undefined;
+          return value;
+        }
+
+        function sanitizeImportedProject(value, depth = 0) {
+          if (depth > 10) throw new Error("project too deep");
+          if (value === null || value === undefined) return value;
+          if (typeof value === "string") {
+            if (value.startsWith("data:") && value.length > MAX_IMPORTED_DATA_URL_CHARS) throw new Error("data url too large");
+            return value.slice(0, MAX_IMPORTED_STRING_CHARS);
+          }
+          if (typeof value === "number") return Number.isFinite(value) ? value : 0;
+          if (typeof value === "boolean") return value;
+          if (Array.isArray(value)) {
+            return value.slice(0, MAX_IMPORTED_ARRAY_ITEMS).map((item) => sanitizeImportedProject(item, depth + 1));
+          }
+          if (typeof value === "object") {
+            const output = {};
+            Object.entries(value).forEach(([key, item]) => {
+              if (!BLOCKED_JSON_KEYS.has(key)) output[key] = sanitizeImportedProject(item, depth + 1);
+            });
+            return output;
+          }
+          return undefined;
+        }
+      }
+    </script>
+  </body>
+</html>
